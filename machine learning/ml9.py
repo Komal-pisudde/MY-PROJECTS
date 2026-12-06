@@ -20,3 +20,4 @@ print("Accuracy of each fold:")
 print(scores)
 
 print("\nAverage Accuracy = {:.2f}%".format(scores.mean() * 100))
+

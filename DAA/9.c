@@ -21,7 +21,6 @@ void DFS(int vertex) {
 int main() {
     int i, j, start;
 
-    // Header details from screenshot
     printf("Name:KOMAL PISUDDE \n");
     printf("Roll No: 20\n");
 
