@@ -1,0 +1,619 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forever Flowers 🌷</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  overflow: hidden;
+  font-family: Georgia, serif;
+  background: linear-gradient(135deg,#fbe2e9,#f8cbd9,#e9c9e8);
+}
+
+.scene {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  background:
+    radial-gradient(ellipse at 50% 85%,#fff8efaa,transparent 55%),
+    linear-gradient(135deg,#fce6eb,#f5c9dc,#e8d3ef);
+}
+
+h1 {
+  color: #a83f69;
+  font-size: clamp(27px,5vw,43px);
+  font-weight: normal;
+  text-align: center;
+  text-shadow: 0 3px 12px #ffffff;
+  margin-top: 15px;
+}
+
+.subtitle {
+  color: #995b79;
+  letter-spacing: 4px;
+  font-size: 11px;
+  margin-top: 8px;
+}
+
+/* Bouquet */
+
+.bouquet {
+  position: relative;
+  width: 430px;
+  height: 490px;
+  margin-top: 5px;
+  animation: floating 4s ease-in-out infinite;
+}
+
+/* Stems */
+
+.stems {
+  position: absolute;
+  width: 230px;
+  height: 260px;
+  left: 100px;
+  top: 145px;
+  z-index: 1;
+}
+
+.stem {
+  position: absolute;
+  bottom: 0;
+  left: 110px;
+  width: 5px;
+  height: 230px;
+  border-radius: 10px;
+  background: linear-gradient(90deg,#174b30,#72a95c,#174b30);
+  transform-origin: bottom;
+}
+
+/* Leaves */
+
+.leaf {
+  position: absolute;
+  width: 53px;
+  height: 24px;
+  background: linear-gradient(130deg,#b2d68a,#397d45);
+  border-radius: 100% 0 100% 0;
+  box-shadow: inset 2px 2px 5px #ffffff55;
+  z-index: 2;
+}
+
+.leaf::after {
+  content: "";
+  position: absolute;
+  width: 40px;
+  height: 1px;
+  background: #d5edaa;
+  top: 12px;
+  left: 5px;
+  transform: rotate(-15deg);
+}
+
+.leaf.l1 { left: 80px; top: 205px; transform: rotate(25deg); }
+.leaf.l2 { left: 180px; top: 220px; transform: rotate(160deg); }
+.leaf.l3 { left: 55px; top: 260px; transform: rotate(15deg); }
+.leaf.l4 { left: 190px; top: 275px; transform: rotate(160deg); }
+.leaf.l5 { left: 105px; top: 300px; transform: rotate(40deg); }
+
+/* Rose heads */
+
+.rose {
+  position: absolute;
+  width: 92px;
+  height: 105px;
+  z-index: 5;
+  transform-origin: center bottom;
+  animation: roseSway 5s ease-in-out infinite;
+}
+
+.rose-head {
+  position: absolute;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  filter: drop-shadow(0 5px 5px #8a345533);
+}
+
+/* Outer rose petals */
+
+.petals {
+  position: absolute;
+  inset: 0;
+}
+
+.petal {
+  position: absolute;
+  width: 34px;
+  height: 48px;
+  left: 29px;
+  top: 0;
+  border-radius: 50% 50% 45% 45%;
+  transform-origin: 17px 46px;
+  background: linear-gradient(
+    140deg,
+    var(--light),
+    var(--color) 60%,
+    var(--dark)
+  );
+  box-shadow:
+    inset -4px -5px 8px #812e4a33,
+    inset 3px 2px 7px #ffffff66,
+    0 2px 4px #a0446044;
+}
+
+/* Inner petals */
+
+.inner-petals {
+  position: absolute;
+  width: 55px;
+  height: 55px;
+  left: 18px;
+  top: 18px;
+  z-index: 3;
+}
+
+.inner-petal {
+  position: absolute;
+  width: 25px;
+  height: 35px;
+  left: 15px;
+  top: 0;
+  border-radius: 50% 50% 45% 45%;
+  transform-origin: 12px 32px;
+  background: linear-gradient(140deg,var(--light),var(--color),var(--dark));
+  box-shadow: inset 2px 2px 5px #ffffff66;
+}
+
+.rose-center {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  left: 35px;
+  top: 35px;
+  z-index: 4;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%,var(--light),var(--color),var(--dark));
+  box-shadow: 0 0 7px #ffffff66;
+}
+
+/* Rose colours */
+
+.pink {
+  --light: #ffc4d4;
+  --color: #ed739a;
+  --dark: #b73568;
+}
+
+.peach {
+  --light: #ffe0b7;
+  --color: #f49b78;
+  --dark: #d35c57;
+}
+
+.red {
+  --light: #ff9eae;
+  --color: #d83c68;
+  --dark: #922044;
+}
+
+.cream {
+  --light: #fff5d9;
+  --color: #f3d4a4;
+  --dark: #c99a6e;
+}
+
+.rose-pink {
+  --light: #ffd4e7;
+  --color: #e88db8;
+  --dark: #ae4f80;
+}
+
+/* Rose positions */
+
+.r1 { left: 55px; top: 105px; transform: scale(.88); }
+.r2 { left: 135px; top: 55px; transform: scale(1.03); }
+.r3 { left: 225px; top: 100px; transform: scale(.9); }
+.r4 { left: 15px; top: 180px; transform: scale(.83); }
+.r5 { left: 105px; top: 150px; transform: scale(1.05); }
+.r6 { left: 205px; top: 175px; transform: scale(.95); }
+.r7 { left: 295px; top: 185px; transform: scale(.8); }
+.r8 { left: 65px; top: 225px; transform: scale(.85); }
+.r9 { left: 155px; top: 240px; transform: scale(.9); }
+.r10 { left: 245px; top: 255px; transform: scale(.82); }
+
+/* Wrapping */
+
+.wrapper {
+  position: absolute;
+  left: 42px;
+  bottom: 4px;
+  width: 350px;
+  height: 205px;
+  z-index: 6;
+}
+
+/* Pink paper base */
+
+.paper {
+  position: absolute;
+  bottom: 0;
+  left: 35px;
+  width: 280px;
+  height: 200px;
+  clip-path: polygon(8% 0,92% 0,100% 100%,0 100%);
+  background: linear-gradient(
+    100deg,
+    #f9d4e0,
+    #fff1f2 28%,
+    #e9a4c2 65%,
+    #fbdde6
+  );
+  box-shadow: 0 8px 20px #9b496744;
+}
+
+/* Frilled edges */
+
+.frill {
+  position: absolute;
+  bottom: 15px;
+  width: 110px;
+  height: 185px;
+  background:
+    repeating-radial-gradient(
+      ellipse at 50% 50%,
+      #fff2f4 0px,
+      #f8bfd3 9px,
+      #fff0f3 17px,
+      #e99fbd 23px
+    );
+  clip-path: polygon(
+    50% 0, 100% 8%, 83% 25%, 100% 42%,
+    83% 60%, 100% 80%, 50% 100%,
+    0 80%, 17% 60%, 0 42%, 17% 25%, 0 8%
+  );
+  filter: drop-shadow(0 4px 4px #8e416044);
+}
+
+.frill.left {
+  left: 5px;
+  transform: rotate(-17deg);
+}
+
+.frill.right {
+  right: 5px;
+  transform: rotate(17deg);
+}
+
+/* Paper highlights */
+
+.paper-fold {
+  position: absolute;
+  bottom: 0;
+  left: 45px;
+  width: 265px;
+  height: 195px;
+  background: linear-gradient(110deg,transparent 30%,#ffffff66 48%,transparent 70%);
+  clip-path: polygon(0 0,100% 0,85% 100%,15% 100%);
+}
+
+/* Ribbon */
+
+.ribbon {
+  position: absolute;
+  bottom: 105px;
+  left: 162px;
+  z-index: 9;
+}
+
+.knot {
+  position: absolute;
+  left: -13px;
+  top: -5px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%,#ffb6d0,#bc3971);
+  box-shadow: 0 3px 8px #7b234f88;
+  z-index: 3;
+}
+
+.loop {
+  position: absolute;
+  width: 57px;
+  height: 39px;
+  top: -10px;
+  border: 12px solid #df6d9c;
+  border-radius: 50% 50% 15% 50%;
+  box-shadow: inset 0 0 5px #fff6;
+}
+
+.loop.left {
+  right: 8px;
+  transform: rotate(20deg);
+}
+
+.loop.right {
+  left: 8px;
+  transform: scaleX(-1) rotate(20deg);
+}
+
+.tail {
+  position: absolute;
+  top: 10px;
+  width: 22px;
+  height: 88px;
+  background: linear-gradient(90deg,#bd4c7c,#f29dbb,#c44d80);
+  clip-path: polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);
+}
+
+.tail.left {
+  left: -20px;
+  transform: rotate(10deg);
+}
+
+.tail.right {
+  left: 5px;
+  transform: rotate(-10deg);
+}
+
+/* Small decoration */
+
+.sparkle {
+  position: absolute;
+  color: white;
+  pointer-events: none;
+  text-shadow: 0 0 12px white;
+  animation: sparkle 3s linear infinite;
+}
+
+button {
+  padding: 13px 30px;
+  border: 1px solid white;
+  border-radius: 30px;
+  background: linear-gradient(135deg,#d65e91,#a44277);
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+  box-shadow: 0 5px 20px #a83e7066;
+  transition: .3s;
+  z-index: 10;
+}
+
+button:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 25px #ffffffaa;
+}
+
+/* Popup */
+
+.popup {
+  position: fixed;
+  inset: 0;
+  background: #4d284bcc;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: .5s;
+}
+
+.popup.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.popup-box {
+  background: #fff0f5;
+  color: #a33f69;
+  width: min(85%,380px);
+  padding: 40px 25px;
+  border-radius: 25px;
+  text-align: center;
+  box-shadow: 0 0 35px #ffffff88;
+  transform: scale(.7);
+  transition: .5s;
+}
+
+.popup.show .popup-box {
+  transform: scale(1);
+}
+
+.popup-box h2 {
+  margin-bottom: 15px;
+}
+
+.popup-box p {
+  line-height: 1.8;
+}
+
+.popup-box button {
+  margin-top: 20px;
+}
+
+/* Animations */
+
+@keyframes floating {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes roseSway {
+  0%,100% { rotate: -2deg; }
+  50% { rotate: 2deg; }
+}
+
+@keyframes sparkle {
+  0% { opacity: 0; transform: translateY(20px) scale(.5); }
+  50% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-70px) scale(1.4); }
+}
+
+@media(max-width:500px) {
+  .bouquet {
+    transform: scale(.82);
+    transform-origin: top center;
+    margin-bottom: -75px;
+  }
+
+  .subtitle {
+    letter-spacing: 2px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="scene">
+
+  <h1>A Bouquet Just For You 🌸</h1>
+  <p class="subtitle">MADE WITH LOVE & BEAUTY</p>
+
+  <div class="bouquet" id="bouquet">
+
+    <!-- Stems -->
+    <div class="stems">
+      <div class="stem"></div>
+    </div>
+
+    <!-- Leaves -->
+    <div class="leaf l1"></div>
+    <div class="leaf l2"></div>
+    <div class="leaf l3"></div>
+    <div class="leaf l4"></div>
+    <div class="leaf l5"></div>
+
+    <!-- Roses -->
+    <div class="rose pink r1"></div>
+    <div class="rose peach r2"></div>
+    <div class="rose red r3"></div>
+    <div class="rose cream r4"></div>
+    <div class="rose rose-pink r5"></div>
+    <div class="rose peach r6"></div>
+    <div class="rose pink r7"></div>
+    <div class="rose red r8"></div>
+    <div class="rose cream r9"></div>
+    <div class="rose rose-pink r10"></div>
+
+    <!-- Wrapping -->
+    <div class="wrapper">
+      <div class="frill left"></div>
+      <div class="frill right"></div>
+      <div class="paper"></div>
+      <div class="paper-fold"></div>
+    </div>
+
+    <!-- Ribbon -->
+    <div class="ribbon">
+      <div class="tail left"></div>
+      <div class="tail right"></div>
+      <div class="loop left"></div>
+      <div class="loop right"></div>
+      <div class="knot"></div>
+    </div>
+
+  </div>
+
+  <button onclick="openMessage()">A Little Surprise 💌</button>
+
+</div>
+
+<div class="popup" id="popup">
+  <div class="popup-box">
+    <h2>For You 💗</h2>
+    <p>
+      A beautiful bouquet for a beautiful soul.
+      May every day bring you happiness,
+      love and endless reasons to smile. 🌷
+    </p>
+    <button onclick="closeMessage()">Close ✨</button>
+  </div>
+</div>
+
+<script>
+
+// Generate realistic layered roses
+document.querySelectorAll(".rose").forEach(rose => {
+
+  const head = document.createElement("div");
+  head.className = "rose-head";
+
+  const petals = document.createElement("div");
+  petals.className = "petals";
+
+  for(let i = 0; i < 10; i++) {
+    const petal = document.createElement("div");
+    petal.className = "petal";
+    petal.style.transform = `rotate(${i * 36}deg)`;
+    petals.appendChild(petal);
+  }
+
+  const inner = document.createElement("div");
+  inner.className = "inner-petals";
+
+  for(let i = 0; i < 7; i++) {
+    const petal = document.createElement("div");
+    petal.className = "inner-petal";
+    petal.style.transform = `rotate(${i * 51.4}deg)`;
+    inner.appendChild(petal);
+  }
+
+  const center = document.createElement("div");
+  center.className = "rose-center";
+
+  head.appendChild(petals);
+  head.appendChild(inner);
+  head.appendChild(center);
+
+  rose.appendChild(head);
+});
+
+// Add floating sparkles
+function createSparkle() {
+  const sparkle = document.createElement("div");
+
+  sparkle.className = "sparkle";
+  sparkle.textContent = Math.random() > .5 ? "✦" : "✧";
+
+  sparkle.style.left = Math.random() * 100 + "vw";
+  sparkle.style.top = Math.random() * 100 + "vh";
+  sparkle.style.fontSize = (12 + Math.random() * 20) + "px";
+  sparkle.style.animationDuration = (2 + Math.random() * 3) + "s";
+
+  document.body.appendChild(sparkle);
+
+  setTimeout(() => sparkle.remove(), 5000);
+}
+
+setInterval(createSparkle, 400);
+
+// Surprise popup
+function openMessage() {
+  document.getElementById("popup").classList.add("show");
+}
+
+function closeMessage() {
+  document.getElementById("popup").classList.remove("show");
+}
+
+</script>
+
+</body>
+</html>
