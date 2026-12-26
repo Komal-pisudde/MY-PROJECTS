@@ -1,0 +1,280 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Galaxy 3D Calculator</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: auto;
+    background:
+      radial-gradient(circle at 20% 20%, #393078, transparent 40%),
+      radial-gradient(circle at 80% 80%, #063b62, transparent 40%),
+      #080817;
+    font-family: Arial, sans-serif;
+    perspective: 1000px;
+}
+
+.calculator {
+    width: 360px;
+    padding: 25px;
+    border-radius: 28px;
+    background: linear-gradient(145deg, #302d58, #111126);
+    border: 1px solid #8884ff66;
+    box-shadow:
+      15px 20px 50px #000a,
+      inset 2px 2px 15px #ffffff20,
+      0 0 35px #765aff55;
+    animation: float 4s ease-in-out infinite;
+    transition: transform .4s;
+}
+
+.calculator:hover {
+    transform: rotateY(5deg) rotateX(3deg);
+}
+
+h2 {
+    text-align: center;
+    color: white;
+    letter-spacing: 3px;
+    font-size: 23px;
+    margin-bottom: 22px;
+    text-shadow: 0 0 15px cyan;
+}
+
+#display {
+    width: 100%;
+    height: 95px;
+    background: #080817;
+    color: #53faff;
+    border: 1px solid #5555aa;
+    border-radius: 17px;
+    margin-bottom: 22px;
+    padding: 15px;
+    text-align: right;
+    font-size: 32px;
+    outline: none;
+    box-shadow: inset 0 0 20px #000;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 13px;
+}
+
+button {
+    height: 65px;
+    border: 1px solid #ffffff22;
+    border-radius: 16px;
+    color: white;
+    font-size: 22px;
+    cursor: pointer;
+    background: linear-gradient(145deg, #424267, #242440);
+    box-shadow: 5px 6px 12px #0008,
+                inset 1px 1px 5px #ffffff15;
+    transition: .2s;
+}
+
+button:hover {
+    transform: translateY(-5px);
+    color: #70ffff;
+    box-shadow: 0 0 20px #00eaff88;
+}
+
+button:active {
+    transform: scale(.88);
+}
+
+.operator {
+    background: linear-gradient(145deg, #8058f5, #4625b0);
+}
+
+.clear {
+    background: linear-gradient(145deg, #ff557d, #ae164d);
+}
+
+.equal {
+    background: linear-gradient(145deg, #00e5d0, #008bbd);
+    grid-column: span 2;
+}
+
+.zero {
+    grid-column: span 2;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-9px); }
+}
+
+@media(max-width:400px) {
+    .calculator {
+        width: 310px;
+        padding: 18px;
+    }
+    button { height: 58px; }
+    #display { font-size: 26px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="calculator">
+
+<h2>✦ 3D CALCULATOR ✦</h2>
+
+<input id="display" value="0" readonly>
+
+<div class="buttons">
+
+<button class="clear" onclick="clearAll()">AC</button>
+<button onclick="deleteLast()">DEL</button>
+<button class="operator" onclick="addOperator('%')">%</button>
+<button class="operator" onclick="addOperator('/')">÷</button>
+
+<button onclick="addNumber('7')">7</button>
+<button onclick="addNumber('8')">8</button>
+<button onclick="addNumber('9')">9</button>
+<button class="operator" onclick="addOperator('*')">×</button>
+
+<button onclick="addNumber('4')">4</button>
+<button onclick="addNumber('5')">5</button>
+<button onclick="addNumber('6')">6</button>
+<button class="operator" onclick="addOperator('-')">−</button>
+
+<button onclick="addNumber('1')">1</button>
+<button onclick="addNumber('2')">2</button>
+<button onclick="addNumber('3')">3</button>
+<button class="operator" onclick="addOperator('+')">+</button>
+
+<button class="zero" onclick="addNumber('0')">0</button>
+<button onclick="addDecimal()">.</button>
+
+<button class="equal" onclick="calculate()">=</button>
+
+</div>
+</div>
+
+<script>
+const display = document.getElementById("display");
+
+let expression = "";
+let finished = false;
+
+function updateDisplay() {
+    display.value = expression
+        ? expression.replace(/\*/g, "×").replace(/\//g, "÷")
+        : "0";
+}
+
+function addNumber(num) {
+    if (finished) {
+        expression = "";
+        finished = false;
+    }
+
+    expression += num;
+    updateDisplay();
+}
+
+function addOperator(op) {
+    if (!expression || expression === "Error") return;
+
+    finished = false;
+
+    if (/[+\-*/%]$/.test(expression)) {
+        expression = expression.slice(0, -1);
+    }
+
+    expression += op;
+    updateDisplay();
+}
+
+function addDecimal() {
+    if (finished) {
+        expression = "";
+        finished = false;
+    }
+
+    const parts = expression.split(/[+\-*/%]/);
+    const lastPart = parts[parts.length - 1];
+
+    if (!lastPart.includes(".")) {
+        expression += lastPart === "" ? "0." : ".";
+    }
+
+    updateDisplay();
+}
+
+function clearAll() {
+    expression = "";
+    finished = false;
+    updateDisplay();
+}
+
+function deleteLast() {
+    if (finished) {
+        expression = "";
+        finished = false;
+    } else {
+        expression = expression.slice(0, -1);
+    }
+
+    updateDisplay();
+}
+
+function calculate() {
+    if (!expression || /[+\-*/%.]$/.test(expression)) return;
+
+    try {
+        if (!/^[0-9+\-*/%.]+$/.test(expression)) {
+            throw new Error("Invalid");
+        }
+
+        const result = Function(
+            '"use strict"; return (' + expression + ')'
+        )();
+
+        if (!Number.isFinite(result)) {
+            throw new Error("Invalid");
+        }
+
+        expression = String(Number(result.toPrecision(12)));
+        finished = true;
+        updateDisplay();
+
+    } catch {
+        display.value = "Error";
+        expression = "";
+        finished = false;
+    }
+}
+
+// Keyboard support
+document.addEventListener("keydown", function(e) {
+    if (/^[0-9]$/.test(e.key)) addNumber(e.key);
+    else if (["+", "-", "*", "/", "%"].includes(e.key))
+        addOperator(e.key);
+    else if (e.key === ".") addDecimal();
+    else if (e.key === "Enter" || e.key === "=") calculate();
+    else if (e.key === "Backspace") deleteLast();
+    else if (e.key === "Escape") clearAll();
+});
+</script>
+
+</body>
+</html>
