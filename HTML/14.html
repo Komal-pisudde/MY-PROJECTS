@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uss Chaand Ka Mukaabala</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    min-height: 100vh;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 42%, #1d1526 0%, #0b0812 52%, #020105 100%);
+    font-family: Georgia, 'Times New Roman', serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+  }
+
+  #sky {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+  }
+
+  .scene {
+    position: relative;
+    width: min(94vw, 540px);
+    height: min(94vw, 540px);
+    z-index: 2;
+    perspective: 1100px;
+  }
+
+  /* 3D Blue Cratered Moon */
+  .moon-wrap {
+    position: absolute;
+    top: 3%;
+    left: 2%;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+    transform: translateZ(70px);
+  }
+
+  .moon {
+    width: clamp(78px, 20vw, 110px);
+    height: clamp(78px, 20vw, 110px);
+    border-radius: 50%;
+    position: relative;
+    background: radial-gradient(circle at 32% 28%, #dce7f8 0%, #9bb3d6 34%, #5c769e 68%, #1d2c48 100%);
+    box-shadow:
+      0 0 28px rgba(138, 173, 232, 0.55),
+      0 0 65px rgba(92, 118, 158, 0.25),
+      inset -14px -12px 24px rgba(12, 20, 38, 0.85);
+    animation: moonPulse 4s ease-in-out infinite alternate;
+  }
+
+  .crater {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(35, 52, 78, 0.28);
+    box-shadow: inset 2px 2px 5px rgba(20, 32, 52, 0.45);
+  }
+  .c1 { width: 16%; height: 16%; top: 20%; left: 22%; }
+  .c2 { width: 11%; height: 11%; top: 55%; left: 62%; }
+  .c3 { width: 8%;  height: 8%;  top: 26%; left: 68%; }
+  .c4 { width: 20%; height: 20%; top: 64%; left: 26%; }
+  .c5 { width: 7%;  height: 7%;  top: 46%; left: 45%; background: rgba(255,255,255,0.22); box-shadow: none; }
+
+  .moon-label {
+    margin-top: 8px;
+    text-align: center;
+    font-family: monospace;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: rgba(200, 218, 248, 0.72);
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  /* Floating & 3D Tilt Wrapper */
+  .art-float {
+    width: 100%;
+    height: 100%;
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .art-tilt {
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.14s ease-out;
+  }
+
+  #portrait {
+    width: 100%;
+    height: 100%;
+    display: block;
+    filter: drop-shadow(0 0 12px rgba(242, 198, 108, 0.45));
+  }
+
+  /* Quote */
+  .quote {
+    position: fixed;
+    bottom: 6%;
+    width: 100%;
+    text-align: center;
+    font-style: italic;
+    font-weight: bold;
+    font-size: clamp(16px, 4vw, 24px);
+    line-height: 1.5;
+    z-index: 5;
+    padding: 0 16px;
+    pointer-events: none;
+    animation: fade 3.2s ease-in-out infinite alternate;
+  }
+
+  .quote .line1 {
+    color: #f6e1a8;
+    text-shadow: 0 0 14px rgba(245, 204, 118, 0.7);
+  }
+
+  .quote .line2 {
+    color: #f49fc4;
+    text-shadow: 0 0 14px rgba(244, 130, 184, 0.8);
+  }
+
+  /* Replay button */
+  .replay-btn {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 10;
+    background: rgba(246, 212, 128, 0.12);
+    border: 1px solid rgba(246, 212, 128, 0.4);
+    color: #f6e1a8;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+    transition: background 0.2s, transform 0.2s;
+  }
+
+  .replay-btn:hover {
+    background: rgba(246, 212, 128, 0.25);
+    transform: scale(1.04);
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50%      { transform: translateY(-10px); }
+  }
+
+  @keyframes moonPulse {
+    from { box-shadow: 0 0 22px rgba(138, 173, 232, 0.45), inset -14px -12px 24px rgba(12, 20, 38, 0.85); }
+    to   { box-shadow: 0 0 42px rgba(162, 198, 255, 0.72), inset -14px -12px 24px rgba(12, 20, 38, 0.85); }
+  }
+
+  @keyframes fade {
+    from { opacity: 0.78; }
+    to   { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="sky"></canvas>
+
+<button class="replay-btn" id="replayBtn">Replay 3D Assembly</button>
+
+<div class="scene">
+  <div class="moon-wrap">
+    <div class="moon">
+      <div class="crater c1"></div>
+      <div class="crater c2"></div>
+      <div class="crater c3"></div>
+      <div class="crater c4"></div>
+      <div class="crater c5"></div>
+    </div>
+    <div class="moon-label">USS CHAAND<br>MATCH: 0.00%</div>
+  </div>
+
+  <div class="art-float">
+    <div class="art-tilt" id="artTilt">
+      <canvas id="portrait"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="quote">
+  <div class="line1">Uss chaand ka mukaabala,</div>
+  <div class="line2">kya hoga iss chaand ke aage...</div>
+</div>
+
+<script>
+// 1. Background Starfield + Click Sparkle Bursts
+const sky = document.getElementById("sky");
+const sCtx = sky.getContext("2d");
+let stars = [];
+let bursts = [];
+
+function initSky() {
+  sky.width = window.innerWidth;
+  sky.height = window.innerHeight;
+  stars = Array.from({ length: 220 }, () => ({
+    x: Math.random() * sky.width,
+    y: Math.random() * sky.height,
+    r: Math.random() * 1.6 + 0.3,
+    phase: Math.random() * Math.PI * 2,
+    speed: Math.random() * 0.02 + 0.004,
+    warm: Math.random() > 0.35
+  }));
+}
+
+function addBurst(x, y) {
+  for (let i = 0; i < 24; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = Math.random() * 3.2 + 0.8;
+    bursts.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      r: Math.random() * 2 + 0.8,
+      life: 1,
+      decay: Math.random() * 0.02 + 0.015,
+      color: Math.random() > 0.35 ? "248, 212, 128" : "244, 159, 196"
+    });
+  }
+}
+
+document.addEventListener("click", e => {
+  if (e.target.id !== "replayBtn") addBurst(e.clientX, e.clientY);
+});
+
+function drawSky() {
+  sCtx.clearRect(0, 0, sky.width, sky.height);
+
+  for (const s of stars) {
+    s.phase += s.speed;
+    const alpha = 0.25 + (Math.sin(s.phase) + 1) * 0.35;
+    sCtx.beginPath();
+    sCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    sCtx.fillStyle = s.warm
+      ? `rgba(255, 240, 205, ${alpha})`
+      : `rgba(215, 230, 255, ${alpha})`;
+    sCtx.fill();
+  }
+
+  for (let i = bursts.length - 1; i >= 0; i--) {
+    const b = bursts[i];
+    b.x += b.vx;
+    b.y += b.vy;
+    b.life -= b.decay;
+    if (b.life <= 0) {
+      bursts.splice(i, 1);
+      continue;
+    }
+    sCtx.beginPath();
+    sCtx.arc(b.x, b.y, b.r * b.life, 0, Math.PI * 2);
+    sCtx.fillStyle = `rgba(${b.color}, ${b.life})`;
+    sCtx.fill();
+  }
+
+  requestAnimationFrame(drawSky);
+}
+
+initSky();
+drawSky();
+window.addEventListener("resize", initSky);
+
+// 2. 3D Golden Stardust Portrait Engine
+const pCanvas = document.getElementById("portrait");
+const pCtx = pCanvas.getContext("2d");
+const SIZE = 600;
+pCanvas.width = SIZE;
+pCanvas.height = SIZE;
+
+// Offscreen guide canvas
+const off = document.createElement("canvas");
+off.width = SIZE;
+off.height = SIZE;
+const oCtx = off.getContext("2d");
+
+function drawGuideArt() {
+  oCtx.clearRect(0, 0, SIZE, SIZE);
+  oCtx.strokeStyle = "#ffffff";
+  oCtx.fillStyle = "#ffffff";
+  oCtx.lineCap = "round";
+  oCtx.lineJoin = "round";
+
+  // Double Crescent Moon
+  oCtx.lineWidth = 4.6;
+  oCtx.beginPath();
+  oCtx.moveTo(355, 62);
+  oCtx.bezierCurveTo(145, 78, 82, 275, 165, 430);
+  oCtx.bezierCurveTo(220, 520, 355, 535, 445, 465);
+  oCtx.bezierCurveTo(325, 515, 205, 460, 175, 330);
+  oCtx.bezierCurveTo(145, 195, 215, 88, 355, 62);
+  oCtx.stroke();
+
+  oCtx.lineWidth = 1.6;
+  oCtx.beginPath();
+  oCtx.moveTo(372, 76);
+  oCtx.bezierCurveTo(175, 85, 108, 265, 182, 412);
+  oCtx.stroke();
+
+  // Woman's Face Profile
+  oCtx.lineWidth = 2.8;
+  oCtx.beginPath();
+  oCtx.moveTo(385, 118);
+  oCtx.bezierCurveTo(428, 132, 446, 172, 444, 212);
+  oCtx.lineTo(448, 224);
+  oCtx.lineTo(468, 268);
+  oCtx.quadraticCurveTo(473, 279, 456, 282);
+  oCtx.quadraticCurveTo(446, 286, 452, 294);
+  oCtx.quadraticCurveTo(462, 298, 454, 304);
+  oCtx.quadraticCurveTo(444, 307, 453, 312);
+  oCtx.quadraticCurveTo(454, 326, 436, 338);
+  oCtx.quadraticCurveTo(405, 352, 376, 352);
+  oCtx.stroke();
+
+  // Neck & shoulder
+  oCtx.lineWidth = 2.2;
+  oCtx.beginPath();
+  oCtx.moveTo(388, 350);
+  oCtx.bezierCurveTo(378, 392, 368, 416, 342, 435);
+  oCtx.bezierCurveTo(308, 455, 278, 452, 240, 466);
+  oCtx.stroke();
+
+  oCtx.beginPath();
+  oCtx.moveTo(418, 345);
+  oCtx.bezierCurveTo(416, 385, 428, 418, 460, 438);
+  oCtx.stroke();
+
+  // Bindi
+  oCtx.beginPath();
+  oCtx.arc(434, 218, 3.3, 0, Math.PI * 2);
+  oCtx.fill();
+
+  // Eyebrow
+  oCtx.lineWidth = 2.6;
+  oCtx.beginPath();
+  oCtx.moveTo(394, 220);
+  oCtx.quadraticCurveTo(422, 206, 444, 224);
+  oCtx.stroke();
+
+  // Eye & lashes
+  oCtx.lineWidth = 2.2;
+  oCtx.beginPath();
+  oCtx.moveTo(404, 242);
+  oCtx.quadraticCurveTo(424, 232, 442, 242);
+  oCtx.quadraticCurveTo(424, 250, 404, 242);
+  oCtx.stroke();
+  oCtx.beginPath();
+  oCtx.arc(428, 241, 3.5, 0, Math.PI * 2);
+  oCtx.fill();
+
+  // Jhumka Earring
+  oCtx.lineWidth = 1.9;
+  oCtx.beginPath();
+  oCtx.arc(348, 278, 5, 0, Math.PI * 2);
+  oCtx.stroke();
+  oCtx.beginPath();
+  oCtx.moveTo(348, 283);
+  oCtx.lineTo(344, 304);
+  oCtx.stroke();
+  oCtx.beginPath();
+  oCtx.moveTo(344, 304);
+  oCtx.bezierCurveTo(324, 314, 322, 340, 322, 345);
+  oCtx.quadraticCurveTo(344, 353, 366, 345);
+  oCtx.bezierCurveTo(366, 340, 364, 314, 344, 304);
+  oCtx.stroke();
+  for (let bx = 324; bx <= 364; bx += 6.5) {
+    oCtx.beginPath();
+    oCtx.arc(bx, 351, 2.2, 0, Math.PI * 2);
+    oCtx.fill();
+  }
+
+  // Flowing Hair Strands
+  const hairPaths = [
+    [385, 118, 325, 92, 245, 125, 185, 200],
+    [392, 130, 330, 118, 258, 162, 198, 245],
+    [400, 148, 338, 150, 265, 210, 192, 290],
+    [385, 172, 320, 190, 245, 255, 160, 330],
+    [360, 195, 290, 232, 225, 305, 138, 368],
+    [332, 235, 270, 275, 215, 338, 135, 405],
+    [310, 270, 255, 315, 198, 378, 115, 428],
+    [295, 305, 250, 348, 205, 398, 162, 438],
+    [395, 195, 368, 218, 352, 248, 338, 278],
+    [418, 168, 392, 185, 372, 212, 358, 242],
+    [285, 120, 218, 148, 165, 218, 128, 295],
+    [315, 145, 248, 188, 188, 258, 125, 345],
+  ];
+
+  hairPaths.forEach((p, idx) => {
+    oCtx.lineWidth = idx < 4 ? 2.4 : 1.6;
+    oCtx.beginPath();
+    oCtx.moveTo(p[0], p[1]);
+    oCtx.bezierCurveTo(p[2], p[3], p[4], p[5], p[6], p[7]);
+    oCtx.stroke();
+  });
+}
+
+drawGuideArt();
+const imgData = oCtx.getImageData(0, 0, SIZE, SIZE).data;
+
+let dust = [];
+let targetX = 0, targetY = 0;
+
+function createParticles() {
+  dust = [];
+  for (let y = 0; y < SIZE; y += 2) {
+    for (let x = 0; x < SIZE; x += 2) {
+      const i = (y * SIZE + x) * 4;
+      if (imgData[i + 3] > 60 && Math.random() < 0.78) {
+        const tx = x + (Math.random() - 0.5) * 3.2;
+        const ty = y + (Math.random() - 0.5) * 3.2;
+        const angle = Math.random() * Math.PI * 2;
+        const dist = Math.random() * 280 + 180;
+        dust.push({
+          tx, ty,
+          x: 300 + Math.cos(angle) * dist,
+          y: 300 + Math.sin(angle) * dist,
+          z: (Math.random() - 0.5) * 80, // 3D depth layer
+          r: Math.random() * 1.4 + 0.35,
+          baseAlpha: Math.random() * 0.65 + 0.3,
+          phase: Math.random() * Math.PI * 2,
+          speed: Math.random() * 0.04 + 0.015,
+          ease: Math.random() * 0.035 + 0.025,
+          color: Math.random() > 0.25 ? "248, 212, 128" : "255, 242, 200"
+        });
+      }
+    }
+  }
+
+  // Ambient floating golden dust around the crescent
+  for (let i = 0; i < 160; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const dist = Math.random() * 210 + 40;
+    const tx = 310 + Math.cos(angle) * dist;
+    const ty = 290 + Math.sin(angle) * dist;
+    dust.push({
+      tx, ty,
+      x: tx + (Math.random() - 0.5) * 180,
+      y: ty + (Math.random() - 0.5) * 180,
+      z: (Math.random() - 0.5) * 120,
+      r: Math.random() * 1.3 + 0.3,
+      baseAlpha: Math.random() * 0.45 + 0.15,
+      phase: Math.random() * Math.PI * 2,
+      speed: Math.random() * 0.03 + 0.01,
+      ease: Math.random() * 0.02 + 0.015,
+      color: "245, 208, 120"
+    });
+  }
+}
+
+createParticles();
+
+document.getElementById("replayBtn").addEventListener("click", () => {
+  createParticles();
+});
+
+function drawPortrait() {
+  pCtx.clearRect(0, 0, SIZE, SIZE);
+
+  // Subtle warm golden aura behind the portrait
+  const aura = pCtx.createRadialGradient(320, 290, 20, 320, 290, 230);
+  aura.addColorStop(0, "rgba(242, 194, 98, 0.13)");
+  aura.addColorStop(1, "rgba(242, 194, 98, 0)");
+  pCtx.fillStyle = aura;
+  pCtx.fillRect(0, 0, SIZE, SIZE);
+
+  for (const p of dust) {
+    p.phase += p.speed;
+    p.x += (p.tx - p.x) * p.ease;
+    p.y += (p.ty - p.y) * p.ease;
+
+    // 3D depth parallax offset based on mouse/touch
+    const px = p.x + targetX * (p.z * 0.012);
+    const py = p.y + targetY * (p.z * 0.012);
+
+    const alpha = Math.max(0.1, p.baseAlpha + Math.sin(p.phase) * 0.28);
+    pCtx.fillStyle = `rgba(${p.color}, ${alpha})`;
+    pCtx.beginPath();
+    pCtx.arc(px, py, p.r, 0, Math.PI * 2);
+    pCtx.fill();
+  }
+
+  requestAnimationFrame(drawPortrait);
+}
+
+drawPortrait();
+
+// 3. Smooth 3D Mouse / Touch Tilt
+const artTilt = document.getElementById("artTilt");
+function handleTilt(clientX, clientY) {
+  const x = (clientX / window.innerWidth - 0.5) * 16;
+  const y = (clientY / window.innerHeight - 0.5) * -16;
+  targetX = x;
+  targetY = y;
+  artTilt.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
+}
+
+document.addEventListener("mousemove", e => handleTilt(e.clientX, e.clientY));
+document.addEventListener("touchmove", e => {
+  const t = e.touches[0];
+  handleTilt(t.clientX, t.clientY);
+}, { passive: true });
+</script>
+</body>
+</html>
