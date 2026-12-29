@@ -1,0 +1,525 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pull The Lamp Login</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #010b08;
+  color: white;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at 25% 40%,
+    #06452f55, transparent 45%);
+  pointer-events: none;
+}
+
+.container {
+  width: min(950px, 95%);
+  min-height: 580px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+/* LAMP AREA */
+
+.lamp-area {
+  height: 540px;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.lamp {
+  position: relative;
+  width: 220px;
+  height: 400px;
+  margin-top: 15px;
+}
+
+.lamp-top {
+  position: absolute;
+  top: 0;
+  left: 67px;
+  width: 86px;
+  height: 23px;
+  border-radius: 50% 50% 12px 12px;
+  background: #075d43;
+  border: 2px solid #168a65;
+  box-shadow: 0 0 15px #00ffad88;
+  z-index: 4;
+}
+
+.bulb {
+  position: absolute;
+  top: 14px;
+  left: 82px;
+  width: 55px;
+  height: 15px;
+  background: #052d24;
+  border-radius: 50%;
+  z-index: 5;
+  transition: .4s;
+}
+
+.string {
+  position: absolute;
+  top: 23px;
+  left: 109px;
+  width: 2px;
+  height: 170px;
+  background: linear-gradient(#a4ffe0, #477f6d);
+  z-index: 8;
+  cursor: grab;
+  touch-action: none;
+}
+
+.string::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: -4px;
+  width: 10px;
+  height: 10px;
+  background: #c3ffe7;
+  border-radius: 50%;
+  box-shadow: 0 0 12px #00ffb7;
+}
+
+.string:active {
+  cursor: grabbing;
+}
+
+.shade {
+  position: absolute;
+  top: 25px;
+  left: 0;
+  width: 220px;
+  height: 240px;
+  background: linear-gradient(120deg,
+    #00ffb710, #00ffb728, #00ffb705);
+  clip-path: polygon(35% 0, 65% 0, 100% 85%,
+    50% 100%, 0 85%);
+  opacity: .35;
+  transition: .5s;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.beam {
+  position: absolute;
+  top: 25px;
+  left: -70px;
+  width: 360px;
+  height: 370px;
+  background: linear-gradient(
+    to bottom,
+    #00ffb755,
+    #00ffb71a 65%,
+    transparent
+  );
+  clip-path: polygon(43% 0,57% 0,100% 100%,0 100%);
+  opacity: .05;
+  transition: .6s;
+  pointer-events: none;
+}
+
+.floor {
+  position: absolute;
+  top: 340px;
+  left: -60px;
+  width: 340px;
+  height: 60px;
+  background: radial-gradient(ellipse,
+    #00ffad55, transparent 70%);
+  opacity: .1;
+  transition: .5s;
+}
+
+.instruction {
+  position: absolute;
+  top: 430px;
+  text-align: center;
+  width: 100%;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: #70cdb0;
+}
+
+/* LOGIN CARD */
+
+.login-card {
+  width: 100%;
+  max-width: 370px;
+  padding: 35px 27px;
+  background: #08251e;
+  border: 1px solid #14543f;
+  border-radius: 20px;
+  box-shadow: 0 0 35px #00ffad15;
+  transition: .6s;
+  opacity: .65;
+}
+
+.login-card h1 {
+  font-size: 27px;
+  text-align: center;
+  color: #d5ffec;
+  margin-bottom: 9px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #79a997;
+  font-size: 12px;
+  margin-bottom: 28px;
+}
+
+.input-box {
+  margin-bottom: 15px;
+}
+
+.input-box input {
+  width: 100%;
+  padding: 15px;
+  background: #031a14;
+  border: 1px solid #184c3b;
+  outline: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 13px;
+  transition: .3s;
+}
+
+.input-box input:focus {
+  border-color: #00e6a0;
+  box-shadow: 0 0 12px #00e6a033;
+}
+
+.login-btn {
+  width: 100%;
+  padding: 15px;
+  margin-top: 8px;
+  border: none;
+  border-radius: 9px;
+  background: #83ffda;
+  color: #003b2b;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 0 18px #00ffad44;
+  transition: .3s;
+}
+
+.login-btn:hover {
+  transform: translateY(-3px);
+  background: #b0ffe7;
+  box-shadow: 0 0 25px #00ffad88;
+}
+
+.options {
+  text-align: center;
+  font-size: 10px;
+  color: #71998a;
+  margin: 22px 0;
+}
+
+.social {
+  display: flex;
+  gap: 12px;
+}
+
+.social button {
+  flex: 1;
+  padding: 12px 5px;
+  background: #0c3329;
+  border: 1px solid #1b5945;
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+}
+
+.message {
+  font-size: 12px;
+  color: #8bffce;
+  text-align: center;
+  margin-top: 14px;
+  min-height: 16px;
+}
+
+/* ON STATE */
+
+body.on .beam {
+  opacity: 1;
+}
+
+body.on .floor {
+  opacity: 1;
+}
+
+body.on .shade {
+  opacity: 1;
+}
+
+body.on .bulb {
+  background: #a4ffdd;
+  box-shadow: 0 0 30px #00ffad;
+}
+
+body.on .login-card {
+  opacity: 1;
+  border-color: #00ffad;
+  box-shadow: 0 0 35px #00ffad33;
+}
+
+body.on .lamp-top {
+  box-shadow: 0 0 25px #00ffad;
+}
+
+/* PARTICLES */
+
+.particle {
+  position: fixed;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #70ffce;
+  box-shadow: 0 0 8px #00ffad;
+  pointer-events: none;
+  animation: floatUp linear infinite;
+}
+
+@keyframes floatUp {
+  from {
+    transform: translateY(100vh);
+    opacity: 0;
+  }
+  30% { opacity: 1; }
+  to {
+    transform: translateY(-10vh);
+    opacity: 0;
+  }
+}
+
+@media(max-width:700px) {
+  body {
+    overflow-y: auto;
+  }
+
+  .container {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 15px;
+  }
+
+  .lamp-area {
+    height: 300px;
+    transform: scale(.75);
+    transform-origin: top center;
+    margin-bottom: -60px;
+  }
+
+  .instruction {
+    top: 400px;
+  }
+
+  .login-card {
+    margin: 0 auto 25px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- LAMP -->
+  <div class="lamp-area">
+
+    <div class="lamp">
+
+      <div class="lamp-top"></div>
+      <div class="bulb"></div>
+
+      <div class="shade"></div>
+      <div class="beam"></div>
+
+      <div class="string" id="string"></div>
+
+      <div class="floor"></div>
+
+    </div>
+
+    <div class="instruction" id="instruction">
+      ↓ PULL THE STRING TO TURN ON THE LIGHT ↓
+    </div>
+
+  </div>
+
+  <!-- LOGIN -->
+  <div class="login-card">
+
+    <h1>Welcome Back</h1>
+
+    <p class="subtitle">
+      Enter your details to access your account
+    </p>
+
+    <form id="loginForm">
+
+      <div class="input-box">
+        <input type="text"
+          id="username"
+          placeholder="♙  Username"
+          required>
+      </div>
+
+      <div class="input-box">
+        <input type="password"
+          id="password"
+          placeholder="🔒  Password"
+          required>
+      </div>
+
+      <button class="login-btn" type="submit">
+        ✦ Welcome! ✦
+      </button>
+
+    </form>
+
+    <div class="message" id="message"></div>
+
+    <div class="options">
+      OR CONTINUE WITH
+    </div>
+
+    <div class="social">
+      <button type="button" onclick="socialInfo('Google')">
+        🌐 Google
+      </button>
+
+      <button type="button" onclick="socialInfo('GitHub')">
+        ◈ GitHub
+      </button>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+// PULL STRING INTERACTION
+
+const string = document.getElementById("string");
+const instruction = document.getElementById("instruction");
+
+let dragging = false;
+let startY = 0;
+let originalHeight = 170;
+let currentPull = 0;
+
+function startPull(e) {
+  dragging = true;
+  startY = e.clientY;
+  string.setPointerCapture(e.pointerId);
+}
+
+function movePull(e) {
+  if (!dragging) return;
+
+  currentPull = Math.max(0, Math.min(120, e.clientY - startY));
+
+  string.style.height = (originalHeight + currentPull) + "px";
+
+  if(currentPull > 65) {
+    turnOn();
+  }
+}
+
+function endPull() {
+  dragging = false;
+
+  string.style.height = originalHeight + "px";
+  currentPull = 0;
+}
+
+string.addEventListener("pointerdown", startPull);
+string.addEventListener("pointermove", movePull);
+string.addEventListener("pointerup", endPull);
+string.addEventListener("pointercancel", endPull);
+
+function turnOn() {
+  document.body.classList.add("on");
+  instruction.innerHTML = "✦ THE MAGIC LIGHT IS ON ✦";
+}
+
+// Click the lamp to switch it off/on
+document.querySelector(".lamp-top").addEventListener("click", () => {
+  document.body.classList.toggle("on");
+
+  instruction.innerHTML =
+    document.body.classList.contains("on")
+    ? "✦ THE MAGIC LIGHT IS ON ✦"
+    : "↓ PULL THE STRING TO TURN ON THE LIGHT ↓";
+});
+
+// LOGIN DEMO
+
+document.getElementById("loginForm").addEventListener("submit", e => {
+  e.preventDefault();
+
+  const username = document.getElementById("username").value;
+  const password = document.getElementById("password").value;
+
+  if(username.trim() && password.trim()) {
+    document.getElementById("message").textContent =
+      "Welcome, " + username + "! Demo login successful ✨";
+  }
+});
+
+function socialInfo(provider) {
+  document.getElementById("message").textContent =
+    provider + " sign-in needs authentication setup.";
+}
+
+// FLOATING PARTICLES
+
+for(let i=0; i<45; i++) {
+  const p = document.createElement("div");
+  p.className = "particle";
+
+  p.style.left = Math.random()*100 + "vw";
+  p.style.animationDuration = (5 + Math.random()*10) + "s";
+  p.style.animationDelay = Math.random()*8 + "s";
+
+  document.body.appendChild(p);
+}
+
+</script>
+
+</body>
+</html>
