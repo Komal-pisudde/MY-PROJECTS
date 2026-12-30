@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rainbow Flower Animation</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: black;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+canvas {
+  width: min(95vw, 650px);
+  height: min(95vw, 650px);
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="flower" width="700" height="700"></canvas>
+
+<script>
+
+const canvas = document.getElementById("flower");
+const ctx = canvas.getContext("2d");
+
+let progress = 0;
+let rotation = 0;
+let finished = false;
+
+const petals = 16;
+
+function drawPetal(length, width, hue, progress) {
+
+  ctx.save();
+
+  // Draw petal gradually
+  for (let j = 1; j <= 42; j++) {
+
+    if (j / 42 > progress) break;
+
+    let t = j / 42;
+    let scale = 0.12 + t * 0.9;
+
+    ctx.beginPath();
+
+    ctx.moveTo(0, 0);
+
+    ctx.bezierCurveTo(
+      -width * scale,
+      -length * 0.25,
+      -width * scale * 1.15,
+      -length * 0.75,
+      0,
+      -length * scale
+    );
+
+    ctx.bezierCurveTo(
+      width * scale * 1.15,
+      -length * 0.75,
+      width * scale,
+      -length * 0.25,
+      0,
+      0
+    );
+
+    ctx.closePath();
+
+    ctx.strokeStyle =
+      `hsla(${hue},100%,65%,0.8)`;
+
+    ctx.lineWidth = 0.8;
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = `hsl(${hue},100%,60%)`;
+
+    ctx.stroke();
+  }
+
+  // Fine horizontal rainbow threads
+  for (let j = 1; j <= 35; j++) {
+
+    if (j / 35 > progress) break;
+
+    let t = j / 36;
+    let y = -length * t;
+    let w = width * Math.sin(Math.PI * t);
+
+    ctx.beginPath();
+    ctx.moveTo(-w, y);
+    ctx.quadraticCurveTo(0, y - 9, w, y);
+
+    ctx.strokeStyle = `hsla(${hue},100%,70%,0.7)`;
+    ctx.lineWidth = 0.7;
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+function animate() {
+
+  ctx.clearRect(0, 0, 700, 700);
+
+  ctx.save();
+
+  ctx.translate(350, 350);
+  ctx.rotate(rotation);
+
+  // Each petal appears one by one
+  for (let i = 0; i < petals; i++) {
+
+    let petalProgress = Math.max(
+      0,
+      Math.min(1, progress - i)
+    );
+
+    if (petalProgress <= 0) continue;
+
+    ctx.save();
+
+    ctx.rotate(i * Math.PI * 2 / petals);
+
+    let hue = (220 + i * 360 / petals) % 360;
+
+    drawPetal(205, 58, hue, petalProgress);
+
+    ctx.restore();
+  }
+
+  // Centre appears after all petals
+  if (progress >= petals) {
+
+    ctx.beginPath();
+    ctx.arc(0, 0, 30, 0, Math.PI * 2);
+    ctx.fillStyle = "black";
+    ctx.fill();
+
+    ctx.strokeStyle = "#00ffff";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  ctx.restore();
+
+  // Flower creation speed
+  if (!finished) {
+
+    progress += 0.025;
+
+    if (progress >= petals) {
+      progress = petals;
+      finished = true;
+    }
+
+  } else {
+
+    rotation += 0.003;
+  }
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+
+</script>
+</body>
+</html>
